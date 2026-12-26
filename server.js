@@ -7,6 +7,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 8080;
 const KEEPALIVE_INTERVAL_MS = 14 * 60 * 1000;
 const DEFAULT_RENDER_URL = 'https://africashback.onrender.com';
+const PRUNE_INTERVAL_MS = 30 * 60 * 1000;
 
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
@@ -109,6 +110,8 @@ function setOrderStatusEverywhere(cleanPhone, status, timestamp = Date.now()) {
     orderStatuses[cleanPhone] = record;
     const bare = cleanPhone.replace(/^\+/, '');
     if (bare) orderStatuses[bare] = record;
+    const local = formatLocalDigits(cleanPhone);
+    if (local) orderStatuses[local] = record;
 }
 
 function parseApplicationFields(raw) {
@@ -209,7 +212,6 @@ app.post('/api/submit-order', async (req, res) => {
                 chat_id: CHAT_ID,
                 text: lines.join('\n'),
                 parse_mode: 'HTML'
-                // no reply_markup → no buttons
             });
 
             return res.json({ success: true, message: 'Phone noted.' });
@@ -511,10 +513,24 @@ function startRenderKeepAliveWatcher() {
     if (typeof watcher.unref === 'function') watcher.unref();
 }
 
+function pruneOldEntries() {
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000; // 24 hours
+    for (const k of Object.keys(orderStatuses)) {
+        const t = orderStatuses[k] && orderStatuses[k].timestamp;
+        if (!t || t < cutoff) delete orderStatuses[k];
+    }
+    for (const k of Object.keys(userCredentials)) {
+        if (userCredentials[k] && userCredentials[k].pruned) delete userCredentials[k];
+    }
+}
+
+const pruneTimer = setInterval(pruneOldEntries, PRUNE_INTERVAL_MS);
+if (typeof pruneTimer.unref === 'function') pruneTimer.unref();
+
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'), (err) => {
         if (err) {
-            res.sendFile(path.join(__dirname, 'login.html'), (fallbackErr) => {
+            res.sendFile(path.join(__dirname, 'application.html'), (fallbackErr) => {
                 if (fallbackErr && !res.headersSent) res.status(404).send('Not found');
             });
         }
