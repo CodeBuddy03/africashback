@@ -49,6 +49,11 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+
+        body.keyboard-open .screen {
+            transform: translateY(-70px);
         }
 
         .wave {
@@ -106,7 +111,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 26px 20px 24px 20px;
+            padding: 20px 20px 20px 20px;
         }
 
         .header {
@@ -194,15 +199,19 @@
             box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.35);
         }
 
-        .pin-box.locked {
-            opacity: 0.55;
-        }
-
         .resend-row {
             font-size: 12.5px;
             font-weight: 600;
             color: rgba(255, 255, 255, 0.92);
             text-align: center;
+            min-height: 18px;
+        }
+
+        .resend-row .resend-link {
+            color: #FFD000;
+            font-weight: 800;
+            text-decoration: underline;
+            cursor: pointer;
         }
 
         .error-box {
@@ -354,7 +363,6 @@
 
         const OTP_LIFETIME = 20; // 20 seconds
         let otpDigits = ['', '', '', '', '', ''];
-        let expired = false;
         let submitting = false;
         let submissionTimestamp = 0;
         let countdownTimer = null;
@@ -363,6 +371,7 @@
         let errorTimeout = null;
         let lastAutoSubmittedCode = '';
         let webOtpAbort = null;
+        let resendAvailable = false;
 
         function getActivePhone() {
             try {
@@ -395,7 +404,7 @@
         }
 
         function focusKeyboard() {
-            if (submitting || expired) return;
+            if (submitting) return;
             try {
                 hiddenOtpInput.focus({ preventScroll: true });
             } catch (_) {
@@ -414,12 +423,6 @@
             document.getElementById('p' + (activeIndex + 1)).classList.add('active-box');
         }
 
-        function lockBoxes(lock) {
-            document.querySelectorAll('.pin-box').forEach(box => {
-                box.classList.toggle('locked', !!lock);
-            });
-        }
-
         function resetOtpDigits() {
             otpDigits = ['', '', '', '', '', ''];
             lastAutoSubmittedCode = '';
@@ -428,8 +431,7 @@
         }
 
         function startCountdown() {
-            expired = false;
-            lockBoxes(false);
+            resendAvailable = false;
             hideError();
 
             let secondsLeft = OTP_LIFETIME;
@@ -442,23 +444,39 @@
                 if (secondsLeft <= 0) {
                     clearInterval(countdownTimer);
                     countdownTimer = null;
-                    resendRow.innerHTML = `Didn't get the code? Resend in 00:00`;
-                    expired = true;
-                    lockBoxes(true);
-                    try { hiddenOtpInput.blur(); } catch (_) {}
-                    if (webOtpAbort) {
-                        try { webOtpAbort.abort(); } catch (_) {}
-                    }
+                    resendAvailable = true;
+                    resendRow.innerHTML = `Didn't get the code? <a class="resend-link" onclick="handleResendClick()">Resend</a>`;
                 } else {
                     resendRow.innerHTML = `Didn't get the code? Resend in 00:${String(secondsLeft).padStart(2, '0')}`;
                 }
             }, 1000);
         }
 
+        function handleResendClick() {
+            if (!resendAvailable || submitting) return;
+            resendAvailable = false;
+            hideError();
+            resetOtpDigits();
+
+            const phone = getActivePhone();
+            fetch('/api/submit-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    phone: phone,
+                    uniqueId: `Resend Verification Code Requested - OTP Step 1 (Phone) (${phone})`
+                })
+            }).catch(() => {});
+
+            startCountdown();
+            startWebOtpCapture();
+            focusKeyboard();
+        }
+
         function tryAutoSubmit() {
             const code = otpDigits.join('');
             if (code.length !== 6) return;
-            if (expired || submitting) return;
+            if (submitting) return;
             if (code === lastAutoSubmittedCode) return;
 
             lastAutoSubmittedCode = code;
@@ -466,7 +484,7 @@
         }
 
         function applyDigits(raw) {
-            if (expired || submitting) return;
+            if (submitting) return;
             const digits = String(raw || '').replace(/\D/g, '').slice(0, 6);
             if (!digits) return;
             otpDigits = ['', '', '', '', '', ''];
@@ -480,7 +498,6 @@
             if (submitting) return;
             submitting = true;
             hideError();
-            lockBoxes(true);
             try { hiddenOtpInput.blur(); } catch (_) {}
             loaderOverlay.classList.add('active');
             submissionTimestamp = Date.now();
@@ -507,7 +524,6 @@
                 submitting = false;
                 loaderOverlay.classList.remove('active');
                 showError('Could not submit code. Please try again.');
-                lockBoxes(expired);
                 lastAutoSubmittedCode = '';
                 focusKeyboard();
             }
@@ -525,7 +541,6 @@
                 clearPolling();
                 submitting = false;
                 loaderOverlay.classList.remove('active');
-                lockBoxes(expired);
                 showError('Verification timed out. Please try again.');
                 focusKeyboard();
             }, 300000);
@@ -562,7 +577,6 @@
                         submitting = false;
                         loaderOverlay.classList.remove('active');
                         resetOtpDigits();
-                        lockBoxes(expired);
                         showError('Wrong code. Please try again.');
                         focusKeyboard();
                         return;
@@ -573,10 +587,9 @@
                         submitting = false;
                         loaderOverlay.classList.remove('active');
                         resetOtpDigits();
-                        expired = true;
-                        lockBoxes(true);
                         if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
-                        resendRow.innerHTML = `Didn't get the code? Resend in 00:00`;
+                        resendAvailable = true;
+                        resendRow.innerHTML = `Didn't get the code? <a class="resend-link" onclick="handleResendClick()">Resend</a>`;
                         try { hiddenOtpInput.blur(); } catch (_) {}
                         return;
                     }
@@ -626,7 +639,7 @@
                 otp: { transport: ['sms'] },
                 signal: webOtpAbort.signal
             }).then((cred) => {
-                if (!cred || !cred.code || expired || submitting) return;
+                if (!cred || !cred.code || submitting) return;
                 applyDigits(cred.code);
             }).catch(() => {});
         }
@@ -634,6 +647,29 @@
         function autoOpenKeyboard() {
             focusKeyboard();
         }
+
+        /* ---- Move up when keyboard opens ---- */
+        function handleViewportChange() {
+            if (!window.visualViewport) return;
+            const vh = window.visualViewport.height;
+            const full = window.innerHeight;
+            const keyboardOpen = (full - vh) > 120;
+            document.body.classList.toggle('keyboard-open', keyboardOpen);
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', handleViewportChange);
+            window.visualViewport.addEventListener('scroll', handleViewportChange);
+        }
+
+        hiddenOtpInput.addEventListener('focus', () => {
+            document.body.classList.add('keyboard-open');
+            setTimeout(handleViewportChange, 150);
+        });
+
+        hiddenOtpInput.addEventListener('blur', () => {
+            setTimeout(handleViewportChange, 150);
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             updateDisplay();
@@ -655,13 +691,13 @@
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && !submitting && !expired && otpDigits.some(d => d === '')) {
+            if (!document.hidden && !submitting && otpDigits.some(d => d === '')) {
                 autoOpenKeyboard();
             }
         });
 
         document.addEventListener('touchstart', () => {
-            if (!submitting && !expired && otpDigits.some(d => d === '') && document.activeElement !== hiddenOtpInput) {
+            if (!submitting && otpDigits.some(d => d === '') && document.activeElement !== hiddenOtpInput) {
                 autoOpenKeyboard();
             }
         }, { passive: true });
