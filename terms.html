@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#08A4A0">
+    <title>Terms of Service | Afrimoney Cashback 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body::-webkit-scrollbar { display: none; }
+        body { scrollbar-width: none; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --teal-bright: #0EC4BF;
+            --teal-main: #08A4A0;
+            --teal-deep: #057673;
+            --ball-purple: #9B30D9;
+            --ball-magenta: #E81C82;
+            --ball-yellow: #FFD000;
+            --ball-blue: #0EA5E9;
+            --white: #FFFFFF;
+            --text-dark: #063B3A;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            background: var(--teal-deep);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.16) 0%, transparent 45%),
+                linear-gradient(160deg, #10C8C3 0%, #09A5A1 48%, #057875 100%);
+        }
+
+        .wave {
+            position: absolute;
+            width: 150%;
+            height: 220px;
+            left: -25%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            pointer-events: none;
+        }
+        .wave-1 { top: 22%; transform: rotate(-8deg); }
+        .wave-2 { top: 58%; background: rgba(255, 255, 255, 0.1); transform: rotate(6deg); }
+        .wave-3 { bottom: -60px; background: rgba(4, 92, 90, 0.25); }
+
+        .tree-branch {
+            position: fixed;
+            right: -34px;
+            z-index: 1;
+            pointer-events: none;
+            width: 170px;
+            height: 76px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 35% 45%, #4ADE80 0%, #16A34A 48%, #0B5D28 100%);
+            box-shadow: inset -12px -10px 20px rgba(0, 0, 0, 0.35);
+            opacity: 0.85;
+        }
+        .branch-a { top: 16%; transform: rotate(-22deg); width: 140px; height: 64px; }
+        .branch-b { bottom: 18%; transform: rotate(8deg); width: 175px; height: 78px; }
+
+        .bauble {
+            position: fixed;
+            border-radius: 50%;
+            z-index: 1;
+            pointer-events: none;
+            box-shadow:
+                inset -5px -7px 12px rgba(0, 0, 0, 0.32),
+                inset 4px 5px 10px rgba(255, 255, 255, 0.35);
+            animation: floatBall 4.5s ease-in-out infinite alternate;
+        }
+        .b-purple { width: 40px; height: 40px; top: 8%; right: 12%; background: radial-gradient(circle at 32% 28%, #D77BFF 0%, #9B30D9 58%, #5E138C 100%); }
+        .b-yellow { width: 34px; height: 34px; top: 38%; right: -8px; background: radial-gradient(circle at 32% 28%, #FFF07A 0%, #FFD000 60%, #C99700 100%); }
+        .b-magenta { width: 36px; height: 36px; bottom: 8%; left: 5%; background: radial-gradient(circle at 32% 28%, #FF6EB4 0%, #E81C82 60%, #9E0B55 100%); }
+
+        @keyframes floatBall {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-8px) scale(1.03); }
+        }
+
+        .page-wrap {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            max-width: 480px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: 20px 16px 28px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #FFD000;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .back-btn:active { transform: scale(0.96); }
+
+        .brand-badge {
+            font-size: 12px;
+            font-weight: 900;
+            color: #FFD000;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .xmas-mini {
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .xmas-mini .merry {
+            font-size: 20px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.3px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+        }
+
+        .xmas-mini .happy {
+            font-family: 'Dancing Script', cursive;
+            font-size: 18px;
+            font-weight: 700;
+            color: #FFD000;
+            margin-top: 1px;
+        }
+
+        .terms-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid rgba(255, 208, 0, 0.85);
+            border-radius: 20px;
+            padding: 20px 16px;
+            box-shadow: 0 16px 34px rgba(0, 45, 45, 0.28);
+            color: #063B3A;
+        }
+
+        h1 {
+            font-size: 21px;
+            font-weight: 900;
+            color: #057673;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        .updated {
+            font-size: 11px;
+            color: #4B7A78;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            font-size: 13px;
+            font-weight: 900;
+            color: #0A5C59;
+            margin-top: 14px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        p, li {
+            font-size: 12px;
+            line-height: 1.55;
+            color: #214E4C;
+            font-weight: 500;
+        }
+
+        ul {
+            padding-left: 16px;
+            margin-top: 3px;
+        }
+
+        li { margin-bottom: 3px; }
+
+        .footer-note {
+            text-align: center;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.85);
+            border-top: 1px solid rgba(255, 208, 0, 0.3);
+            padding-top: 10px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-layer" aria-hidden="true">
+    <div class="wave wave-1"></div>
+    <div class="wave wave-2"></div>
+    <div class="wave wave-3"></div>
+</div>
+
+<div class="tree-branch branch-a" aria-hidden="true"></div>
+<div class="tree-branch branch-b" aria-hidden="true"></div>
+<div class="bauble b-purple" aria-hidden="true"></div>
+<div class="bauble b-yellow" aria-hidden="true"></div>
+<div class="bauble b-magenta" aria-hidden="true"></div>
+
+<div class="page-wrap">
+    <div class="top-bar">
+        <a href="javascript:history.back()" class="back-btn">← Back</a>
+        <span class="brand-badge">Afrimoney</span>
+    </div>
+
+    <div class="xmas-mini">
+        <div class="merry">MERRY CHRISTMAS</div>
+        <div class="happy">&amp; Happy New Year</div>
+    </div>
+
+    <div class="terms-card">
+        <h1>Terms of Service</h1>
+        <div class="updated">Last updated: January 2026</div>
+
+        <p>Welcome to Afrimoney Cashback 2026. By accessing or using our cashback calculator, application flow, and reward claim services, you agree to be bound by these Terms of Service.</p>
+
+        <h2>1. Eligibility</h2>
+        <p>You must be at least 18 years old and hold a valid registered Afrimoney account and active phone number to participate in Cashback 2026.</p>
+
+        <h2>2. Cashback Rate &amp; Calculation</h2>
+        <p>Cashback is calculated at <strong>0.5%</strong> of your yearly transaction amount. The transaction slider ranges from <strong>Le 1,000</strong> to <strong>Le 10,000,000</strong>, corresponding to cashback from <strong>Le 5</strong> to <strong>Le 50,000</strong>. Figures shown on the calculator are estimates only and are subject to final verification and approval.</p>
+
+        <h2>3. Verification &amp; Approval</h2>
+        <ul>
+            <li>All cashback requests are subject to phone verification, OTP confirmation, and PIN authorization.</li>
+            <li>Approval is at our sole discretion after review of submitted details.</li>
+            <li>Requests may be declined or held if details appear incomplete, duplicate, or suspicious.</li>
+        </ul>
+
+        <h2>4. Disbursement</h2>
+        <p>Approved cashback rewards are prepared for crediting to your Afrimoney wallet. Expected processing is within 24 hours after final approval, subject to system checks and account status.</p>
+
+        <h2>5. Security &amp; PIN/OTP</h2>
+        <ul>
+            <li>You are responsible for keeping your OTP, PIN, and account credentials confidential.</li>
+            <li>Never share your PIN or verification code with anyone. Afrimoney staff will never ask for your PIN.</li>
+            <li>Any unauthorized use of your account should be reported immediately.</li>
+        </ul>
+
+        <h2>6. Prohibited Conduct</h2>
+        <p>Fraudulent submissions, multiple accounts, automated abuse, or attempts to manipulate the scratch card or verification flow may result in disqualification, withdrawal of rewards, or account suspension.</p>
+
+        <h2>7. Limitation of Liability</h2>
+        <p>We are not responsible for network delays, SMS delivery failures, or interruptions outside our reasonable control. Cashback rewards have no cash value until successfully credited to your Afrimoney wallet.</p>
+
+        <h2>8. Changes to Terms</h2>
+        <p>These terms may be updated from time to time. Continued use of the service after changes means you accept the updated terms.</p>
+
+        <h2>9. Contact</h2>
+        <p>For support regarding Cashback 2026, contact Afrimoney customer care through your registered phone line or official Afrimoney channels.</p>
+    </div>
+
+    <div class="footer-note">
+        &copy; 2026 Afrimoney. All rights reserved.
+    </div>
+</div>
+
+</body>
+</html>
