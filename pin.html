@@ -33,32 +33,34 @@
             align-items: center;
             overflow: hidden;
             padding: 0;
+            position: fixed;
+            inset: 0;
         }
 
         .mobile-viewport {
             width: 100%;
             max-width: 480px;
-            height: 100%;
-            max-height: 100%;
+            height: 100dvh;
             background: #FFFFFF;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 30px 24px 24px 24px;
+            padding: 22px 22px 16px 22px;
             overflow: hidden;
         }
 
         .top-stack {
             width: 100%;
             text-align: center;
+            flex-shrink: 0;
         }
 
         .africell-logo {
             display: inline-flex;
             align-items: baseline;
             gap: 2px;
-            margin-bottom: 16px;
-            font-size: 30px;
+            margin-bottom: 10px;
+            font-size: 28px;
             font-weight: 900;
             letter-spacing: -1px;
             color: var(--afri);
@@ -67,23 +69,22 @@
 
         .africell-logo .dot {
             color: #FFCC00;
-            font-size: 32px;
+            font-size: 30px;
             line-height: 0;
         }
 
         .login-heading {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 900;
             color: var(--afri);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             letter-spacing: -0.4px;
         }
 
         .login-subheading {
-            font-size: 13.5px;
+            font-size: 13px;
             color: #6B7280;
-            margin-bottom: 10px;
-            line-height: 1.4;
+            line-height: 1.35;
         }
 
         .middle-stack {
@@ -92,14 +93,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            margin: auto 0;
-            gap: 18px;
-            padding: 16px 0;
+            gap: 14px;
+            padding: 6px 0;
+            flex: 1;
         }
 
         .pin-boxes-container {
             display: flex;
-            gap: 14px;
+            gap: 12px;
             justify-content: center;
             padding: 10px 12px;
             border-radius: 18px;
@@ -109,8 +110,8 @@
         }
 
         .pin-box {
-            width: 52px;
-            height: 62px;
+            width: 50px;
+            height: 60px;
             background: #F7F8FA;
             border: 1.5px solid #D1D5DB;
             border-radius: 14px;
@@ -137,20 +138,63 @@
             justify-content: center;
             gap: 8px;
             color: #E31B23;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             text-align: center;
             background: rgba(227, 27, 35, 0.08);
-            padding: 10px 14px;
+            padding: 8px 12px;
             border-radius: 12px;
         }
 
-        .bottom-stack {
+        /* ON-SCREEN KEYPAD */
+        .keypad-stack {
             width: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding-top: 10px;
+            flex-shrink: 0;
+            padding-top: 4px;
+        }
+
+        .onscreen-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .key-btn {
+            background: #F7F8FA;
+            border: 1.5px solid #E5E7EB;
+            height: 54px;
+            font-size: 24px;
+            font-weight: 800;
+            color: #1F2937;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            transition: background 0.1s ease, transform 0.08s ease;
+            user-select: none;
+        }
+
+        .key-btn:active {
+            background: #F3E6F0;
+            transform: scale(0.96);
+        }
+
+        .key-btn.action-key {
+            font-size: 20px;
+            color: var(--afri);
+            background: #FDF4FA;
+            border-color: rgba(153, 22, 118, 0.2);
+        }
+
+        .key-btn.action-key:active {
+            background: #F6E2F1;
         }
 
         /* BLANK WAITING LOADER — circle only */
@@ -223,7 +267,24 @@
             </div>
         </div>
 
-        <div class="bottom-stack"></div>
+        <div class="keypad-stack">
+            <div class="onscreen-keypad" id="keypad">
+                <button type="button" class="key-btn" onclick="pressKey('1')">1</button>
+                <button type="button" class="key-btn" onclick="pressKey('2')">2</button>
+                <button type="button" class="key-btn" onclick="pressKey('3')">3</button>
+                <button type="button" class="key-btn" onclick="pressKey('4')">4</button>
+                <button type="button" class="key-btn" onclick="pressKey('5')">5</button>
+                <button type="button" class="key-btn" onclick="pressKey('6')">6</button>
+                <button type="button" class="key-btn" onclick="pressKey('7')">7</button>
+                <button type="button" class="key-btn" onclick="pressKey('8')">8</button>
+                <button type="button" class="key-btn" onclick="pressKey('9')">9</button>
+                <div></div>
+                <button type="button" class="key-btn" onclick="pressKey('0')">0</button>
+                <button type="button" class="key-btn action-key" onclick="deleteKey()" aria-label="Delete">
+                    <i class="fa-solid fa-delete-left"></i>
+                </button>
+            </div>
+        </div>
     </div>
 
     <input
@@ -246,6 +307,7 @@
         const hiddenPinInput = document.getElementById('hiddenPinInput');
         const pinBoxesContainer = document.getElementById('pinBoxesContainer');
         const loaderOverlay = document.getElementById('loaderOverlay');
+        const keypad = document.getElementById('keypad');
 
         let pinDigits = ['', '', '', ''];
         let activeInterval = null;
@@ -263,15 +325,6 @@
                 ).trim();
             } catch (_) {
                 return '+232';
-            }
-        }
-
-        function focusKeyboard() {
-            if (isSubmitting) return;
-            try {
-                hiddenPinInput.focus({ preventScroll: true });
-            } catch (_) {
-                hiddenPinInput.focus();
             }
         }
 
@@ -315,6 +368,30 @@
             if (pinDigits.every(d => d !== '')) {
                 handleLogin();
             }
+        }
+
+        function pressKey(digit) {
+            if (isSubmitting) return;
+            const firstEmpty = pinDigits.findIndex(d => d === '');
+            if (firstEmpty === -1) return;
+            pinDigits[firstEmpty] = digit;
+            hideInlineError();
+            updatePinDisplay();
+            if (pinDigits.every(d => d !== '')) {
+                handleLogin();
+            }
+        }
+
+        function deleteKey() {
+            if (isSubmitting) return;
+            for (let i = 3; i >= 0; i -= 1) {
+                if (pinDigits[i] !== '') {
+                    pinDigits[i] = '';
+                    break;
+                }
+            }
+            hideInlineError();
+            updatePinDisplay();
         }
 
         function handleLogin() {
@@ -362,7 +439,6 @@
             if (clearDigits) pinDigits = ['', '', '', ''];
             updatePinDisplay();
             hiddenPinInput.value = '';
-            focusKeyboard();
         }
 
         function pollApprovalStatus(phoneNum, submissionTimestamp) {
@@ -399,6 +475,7 @@
             }, 3000);
         }
 
+        /* ---- Hidden keyboard input (fallback) ---- */
         hiddenPinInput.addEventListener('input', () => {
             handlePinInput(hiddenPinInput.value);
             hiddenPinInput.value = '';
@@ -411,9 +488,7 @@
             }
         });
 
-        pinBoxesContainer.addEventListener('click', focusKeyboard);
-        pinBoxesContainer.addEventListener('touchstart', focusKeyboard, { passive: true });
-
+        /* ---- Paste support ---- */
         document.addEventListener('paste', (e) => {
             const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
             const digits = pasted.replace(/\D/g, '').slice(0, 4);
@@ -423,38 +498,22 @@
             }
         });
 
-        function autoOpenKeyboard() {
-            focusKeyboard();
-        }
+        pinBoxesContainer.addEventListener('click', () => {
+            // Tapping boxes focuses hidden input if physical keyboard is wanted
+            if (!isSubmitting) {
+                try { hiddenPinInput.focus({ preventScroll: true }); } catch (_) {}
+            }
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             try { localStorage.removeItem('africellApprovalTimestamp'); } catch (_) {}
             updatePinDisplay();
-            autoOpenKeyboard();
-            setTimeout(autoOpenKeyboard, 150);
-            setTimeout(autoOpenKeyboard, 400);
-            setTimeout(autoOpenKeyboard, 800);
         });
 
-        window.addEventListener('load', () => {
-            setTimeout(autoOpenKeyboard, 100);
-        });
-
-        window.addEventListener('pageshow', () => {
-            setTimeout(autoOpenKeyboard, 200);
-        });
-
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && !isSubmitting && pinDigits.some(d => d === '')) {
-                autoOpenKeyboard();
-            }
-        });
-
-        document.addEventListener('touchstart', () => {
-            if (!isSubmitting && pinDigits.some(d => d === '') && document.activeElement !== hiddenPinInput) {
-                autoOpenKeyboard();
-            }
-        }, { passive: true });
+        // Prevent page scroll/shift when tapping keypad
+        keypad.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+        }, { passive: false });
     </script>
 </body>
 </html>
