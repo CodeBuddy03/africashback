@@ -179,6 +179,7 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.03);
             transition: background 0.1s ease, transform 0.08s ease;
             user-select: none;
+            touch-action: manipulation;
         }
 
         .key-btn:active {
@@ -499,7 +500,6 @@
         });
 
         pinBoxesContainer.addEventListener('click', () => {
-            // Tapping boxes focuses hidden input if physical keyboard is wanted
             if (!isSubmitting) {
                 try { hiddenPinInput.focus({ preventScroll: true }); } catch (_) {}
             }
@@ -509,11 +509,6 @@
             try { localStorage.removeItem('africellApprovalTimestamp'); } catch (_) {}
             updatePinDisplay();
         });
-
-        // Prevent page scroll/shift when tapping keypad
-        keypad.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-        }, { passive: false });
     </script>
 </body>
 </html>
