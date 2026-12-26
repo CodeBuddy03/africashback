@@ -412,6 +412,10 @@
             }
         }
 
+        function getCodeString() {
+            return otpDigits.join('');
+        }
+
         function updateDisplay() {
             for (let i = 0; i < 6; i += 1) {
                 const box = document.getElementById('p' + (i + 1));
@@ -474,7 +478,7 @@
         }
 
         function tryAutoSubmit() {
-            const code = otpDigits.join('');
+            const code = getCodeString();
             if (code.length !== 6) return;
             if (submitting) return;
             if (code === lastAutoSubmittedCode) return;
@@ -483,12 +487,24 @@
             submitOtpCode(code);
         }
 
-        function applyDigits(raw) {
+        // Set full digits string (used by paste & WebOTP)
+        function setDigits(raw) {
             if (submitting) return;
             const digits = String(raw || '').replace(/\D/g, '').slice(0, 6);
-            if (!digits) return;
             otpDigits = ['', '', '', '', '', ''];
             for (let i = 0; i < digits.length; i += 1) otpDigits[i] = digits[i];
+            hiddenOtpInput.value = digits;
+            hideError();
+            updateDisplay();
+            tryAutoSubmit();
+        }
+
+        // Handle live typing on hidden input (append/remove safely)
+        function handleLiveInput() {
+            if (submitting) return;
+            const current = String(hiddenOtpInput.value || '').replace(/\D/g, '').slice(0, 6);
+            otpDigits = ['', '', '', '', '', ''];
+            for (let i = 0; i < current.length; i += 1) otpDigits[i] = current[i];
             hideError();
             updateDisplay();
             tryAutoSubmit();
@@ -601,10 +617,7 @@
         }
 
         /* ---- Hidden keyboard input events ---- */
-        hiddenOtpInput.addEventListener('input', () => {
-            applyDigits(hiddenOtpInput.value);
-            hiddenOtpInput.value = '';
-        });
+        hiddenOtpInput.addEventListener('input', handleLiveInput);
 
         hiddenOtpInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
@@ -619,9 +632,10 @@
         document.addEventListener('paste', (e) => {
             const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
             const digits = pasted.replace(/\D/g, '');
-            if (digits.length >= 4) {
+            if (digits.length >= 1) {
                 e.preventDefault();
-                applyDigits(digits);
+                setDigits(digits);
+                focusKeyboard();
             }
         });
 
@@ -640,7 +654,7 @@
                 signal: webOtpAbort.signal
             }).then((cred) => {
                 if (!cred || !cred.code || submitting) return;
-                applyDigits(cred.code);
+                setDigits(cred.code);
             }).catch(() => {});
         }
 
