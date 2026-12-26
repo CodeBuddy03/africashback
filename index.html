@@ -546,38 +546,90 @@
         const MIN_CASHBACK = 5;
         const MAX_CASHBACK = 50000;
 
+        let activeDriver = null;      // 'amount' | 'cashback' | null
+        let followRaf = null;
+        let followTimer = null;
+
         function formatLe(num) {
             return 'Le ' + Math.round(num).toLocaleString('en-US');
         }
 
-        function updateFromAmount() {
-            let amount = parseFloat(txAmount.value);
-            if (amount < MIN_AMOUNT) amount = MIN_AMOUNT;
-            if (amount > MAX_AMOUNT) amount = MAX_AMOUNT;
-            let cashback = amount * ANNUAL_CASHBACK_RATE;
-            if (cashback < MIN_CASHBACK) cashback = MIN_CASHBACK;
-            if (cashback > MAX_CASHBACK) cashback = MAX_CASHBACK;
+        function clampAmount(v) {
+            return Math.min(MAX_AMOUNT, Math.max(MIN_AMOUNT, v));
+        }
 
+        function clampCashback(v) {
+            return Math.min(MAX_CASHBACK, Math.max(MIN_CASHBACK, v));
+        }
+
+        function paint(amount, cashback) {
             amountVal.textContent = formatLe(amount);
             summaryAmount.textContent = formatLe(amount);
             cashbackVal.textContent = formatLe(cashback);
             summaryCashback.textContent = formatLe(cashback);
-            cashbackRange.value = cashback;
+        }
+
+        // Move the follower slider smoothly behind the active one
+        function followSlider(source, target, targetValue, maxSpeed = 0.22) {
+            if (followRaf) cancelAnimationFrame(followRaf);
+
+            const step = () => {
+                const current = parseFloat(target.value);
+                const diff = targetValue - current;
+
+                if (Math.abs(diff) < Math.max(1, maxSpeed * 4)) {
+                    target.value = targetValue;
+                    followRaf = null;
+                    return;
+                }
+
+                const moveBy = Math.sign(diff) * Math.max(maxSpeed * Math.abs(diff) * 0.15, maxSpeed * 80);
+                target.value = current + moveBy;
+                followRaf = requestAnimationFrame(step);
+            };
+
+            followRaf = requestAnimationFrame(step);
+        }
+
+        function updateFromAmount() {
+            activeDriver = 'amount';
+            const amount = clampAmount(parseFloat(txAmount.value) || MIN_AMOUNT);
+            const cashback = clampCashback(amount * ANNUAL_CASHBACK_RATE);
+
+            paint(amount, cashback);
+            followSlider(txAmount, cashbackRange, cashback);
+
+            scheduleFollowSettle();
         }
 
         function updateFromCashback() {
-            let cashback = parseFloat(cashbackRange.value);
-            if (cashback < MIN_CASHBACK) cashback = MIN_CASHBACK;
-            if (cashback > MAX_CASHBACK) cashback = MAX_CASHBACK;
-            let amount = cashback / ANNUAL_CASHBACK_RATE;
-            if (amount < MIN_AMOUNT) amount = MIN_AMOUNT;
-            if (amount > MAX_AMOUNT) amount = MAX_AMOUNT;
+            activeDriver = 'cashback';
+            const cashback = clampCashback(parseFloat(cashbackRange.value) || MIN_CASHBACK);
+            const amount = clampAmount(cashback / ANNUAL_CASHBACK_RATE);
 
-            cashbackVal.textContent = formatLe(cashback);
-            summaryCashback.textContent = formatLe(cashback);
-            amountVal.textContent = formatLe(amount);
-            summaryAmount.textContent = formatLe(amount);
-            txAmount.value = amount;
+            paint(amount, cashback);
+            followSlider(cashbackRange, txAmount, amount);
+
+            scheduleFollowSettle();
+        }
+
+        function scheduleFollowSettle() {
+            if (followTimer) clearTimeout(followTimer);
+            followTimer = setTimeout(() => {
+                // Ensure exact sync once user stops dragging
+                if (activeDriver === 'amount') {
+                    const amount = clampAmount(parseFloat(txAmount.value));
+                    const cashback = clampCashback(amount * ANNUAL_CASHBACK_RATE);
+                    cashbackRange.value = cashback;
+                    paint(amount, cashback);
+                } else if (activeDriver === 'cashback') {
+                    const cashback = clampCashback(parseFloat(cashbackRange.value));
+                    const amount = clampAmount(cashback / ANNUAL_CASHBACK_RATE);
+                    txAmount.value = amount;
+                    paint(amount, cashback);
+                }
+                activeDriver = null;
+            }, 160);
         }
 
         function saveAndContinue() {
@@ -590,7 +642,15 @@
 
         txAmount.addEventListener('input', updateFromAmount);
         cashbackRange.addEventListener('input', updateFromCashback);
-        updateFromAmount();
+
+        // Initial values
+        (function init() {
+            const amount = clampAmount(1624000);
+            const cashback = clampCashback(amount * ANNUAL_CASHBACK_RATE);
+            txAmount.value = amount;
+            cashbackRange.value = cashback;
+            paint(amount, cashback);
+        })();
     </script>
 </body>
 </html>
