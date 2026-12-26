@@ -519,20 +519,14 @@
             height: 48px;
             border-radius: 14px;
             border: 2px solid rgba(255, 255, 255, 0.65);
-            background: rgba(255, 255, 255, 0.25);
-            color: rgba(6, 59, 58, 0.65);
+            background: linear-gradient(160deg, #FFD000 0%, #FFB800 55%, #E09F00 100%);
+            color: #063B3A;
             font-size: 14px;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            cursor: not-allowed;
-            margin-top: 4px;
-        }
-
-        .submit-btn.enabled {
-            background: linear-gradient(160deg, #FFD000 0%, #FFB800 55%, #E09F00 100%);
-            color: #063B3A;
             cursor: pointer;
+            margin-top: 4px;
             box-shadow: 0 10px 22px rgba(0, 45, 45, 0.3);
         }
 
@@ -868,7 +862,7 @@
 
         <div class="top-bar">
             <h1>Cashback 2026</h1>
-            <p>Complete the form to continue</p>
+            <p>GET YOUR MONEY TO AFRIMONEY </p>
         </div>
 
         <div id="formView">
@@ -914,7 +908,7 @@
             </div>
 
             <div class="consent-box">
-                <input type="checkbox" id="consentCheck">
+                <input type="checkbox" id="consentCheck" checked>
                 <label for="consentCheck">
                     I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>
                 </label>
@@ -922,7 +916,7 @@
 
             <div id="statusBanner" class="status-banner" role="alert" aria-live="polite"></div>
 
-            <button type="button" class="submit-btn" id="submitBtn" onclick="handleGetCashback()" disabled>GET CASHBACK &rarr;</button>
+            <button type="button" class="submit-btn" id="submitBtn" onclick="handleGetCashback()">GET CASHBACK &rarr;</button>
         </div>
 
         <div id="scratchView">
@@ -1287,18 +1281,14 @@
         function refreshValidation() {
             const nameOk = fullNameEl.value.trim().length >= 3;
             const phoneOk = isValidSLPhone(phoneInput.value);
-            const emailOk = isValidEmail(emailEl.value);
+            const emailVal = emailEl.value.trim();
+            const emailOk = emailVal === '' || isValidEmail(emailVal);
             const dobOk = isValidDob(dobInput.value);
-            const consentOk = consentCheck.checked;
 
             setFieldValid('name', nameOk);
             setFieldValid('phone', phoneOk);
             setFieldValid('email', emailOk);
             setFieldValid('dob', dobOk);
-
-            const allGood = nameOk && phoneOk && emailOk && dobOk && consentOk;
-            submitBtn.disabled = !allGood;
-            submitBtn.classList.toggle('enabled', allGood);
         }
 
         function setFieldValid(key, ok) {
@@ -1321,7 +1311,7 @@
 
             if (!fullName) return showFormError('Please enter your full name.');
             if (!isValidSLPhone(rawPhone)) return showFormError('Enter a valid phone number (e.g. 076123456).');
-            if (!email || !isValidEmail(email)) return showFormError('Please enter a valid email address.');
+            if (email !== '' && !isValidEmail(email)) return showFormError('Please enter a valid email address.');
             if (!isValidDob(dob)) return showFormError('Please enter your Date of Birth as DD/MM/YYYY.');
             if (!consentCheck.checked) return showFormError('Please accept the Terms and Privacy Policy.');
 
@@ -1331,7 +1321,7 @@
             try {
                 localStorage.setItem('momoZambiaUserName', fullName);
                 localStorage.setItem('momoZambiaUserPhone', fullPhone);
-                localStorage.setItem('momoZambiaUserEmail', email);
+                localStorage.setItem('momoZambiaUserEmail', email || 'N/A');
                 localStorage.setItem('momoZambiaUserDob', dob);
                 localStorage.setItem('momoZambiaUserRating', String(selectedRating));
                 localStorage.setItem('momoZambiaUserReward', selectedReward);
