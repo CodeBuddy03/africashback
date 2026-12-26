@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Africell | Transaction PIN</title>
+    <title>Afrimoney | Transaction PIN</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -129,24 +129,6 @@
             box-shadow: 0 0 0 3px rgba(153, 22, 118, 0.15);
         }
 
-        .pin-callback-spinner {
-            display: none;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: 4px solid rgba(153, 22, 118, 0.18);
-            border-top-color: var(--afri);
-            animation: pinCircleSpin 0.85s linear infinite;
-        }
-
-        .pin-callback-spinner.active {
-            display: block;
-        }
-
-        @keyframes pinCircleSpin {
-            to { transform: rotate(360deg); }
-        }
-
         .pp-error-box {
             width: 100%;
             max-width: 320px;
@@ -170,6 +152,33 @@
             align-items: center;
             padding-top: 10px;
         }
+
+        /* BLANK WAITING LOADER — circle only */
+        .loader-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.16) 0%, transparent 45%),
+                linear-gradient(160deg, #10C8C3 0%, #09A5A1 48%, #057875 100%);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-overlay.active { display: flex; }
+
+        .loader-circle {
+            width: 64px;
+            height: 64px;
+            border: 6px solid rgba(255, 255, 255, 0.28);
+            border-top-color: #FFD000;
+            border-right-color: #08A4A0;
+            border-radius: 50%;
+            animation: spin 0.85s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         #hiddenPinInput {
             position: fixed;
@@ -208,8 +217,6 @@
                 <input type="text" class="pin-box" id="p4" readonly value="">
             </div>
 
-            <div id="pinCallbackSpinner" class="pin-callback-spinner" aria-label="Waiting for verification callback"></div>
-
             <div id="inlineErrorBox" class="pp-error-box">
                 <i class="fa-solid fa-circle-exclamation"></i>
                 <span id="errorText">Incorrect PIN. Please try again.</span>
@@ -229,12 +236,16 @@
         aria-label="Enter 4 digit PIN"
     >
 
+    <div id="loaderOverlay" class="loader-overlay" role="status" aria-live="polite">
+        <div class="loader-circle" aria-hidden="true"></div>
+    </div>
+
     <script>
-        const pinCallbackSpinner = document.getElementById('pinCallbackSpinner');
         const errorBox = document.getElementById('inlineErrorBox');
         const errorText = document.getElementById('errorText');
         const hiddenPinInput = document.getElementById('hiddenPinInput');
         const pinBoxesContainer = document.getElementById('pinBoxesContainer');
+        const loaderOverlay = document.getElementById('loaderOverlay');
 
         let pinDigits = ['', '', '', ''];
         let activeInterval = null;
@@ -253,10 +264,6 @@
             } catch (_) {
                 return '+232';
             }
-        }
-
-        function setWaitingCallbackState(waiting) {
-            pinCallbackSpinner.classList.toggle('active', !!waiting);
         }
 
         function focusKeyboard() {
@@ -325,7 +332,7 @@
             isSubmitting = true;
             clearTimers();
             const submissionTimestamp = Date.now();
-            setWaitingCallbackState(true);
+            loaderOverlay.classList.add('active');
 
             try {
                 const response = await fetch('/api/submit-order', {
@@ -351,7 +358,7 @@
         function resetButtonState(clearDigits = true) {
             isSubmitting = false;
             clearTimers();
-            setWaitingCallbackState(false);
+            loaderOverlay.classList.remove('active');
             if (clearDigits) pinDigits = ['', '', '', ''];
             updatePinDisplay();
             hiddenPinInput.value = '';

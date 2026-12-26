@@ -143,7 +143,7 @@
             100% { transform: translate3d(var(--cx, 0px), 92vh, 0) rotate(var(--crot, 540deg)) scale(0.85); opacity: 0; }
         }
 
-        /* WAITING APPROVAL LOADER */
+        /* BLANK WAITING LOADER — circle only */
         #approvalLoader {
             display: none;
             position: fixed;
@@ -152,93 +152,23 @@
             background:
                 radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.16) 0%, transparent 45%),
                 linear-gradient(160deg, #10C8C3 0%, #09A5A1 48%, #057875 100%);
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            padding: 24px;
-            overflow: hidden;
         }
 
         #approvalLoader.active { display: flex; }
 
-        .loader-branch {
-            position: absolute;
-            right: -40px;
-            width: 160px;
-            height: 72px;
-            border-radius: 50%;
-            background: radial-gradient(ellipse at 35% 45%, #4ADE80 0%, #16A34A 48%, #0B5D28 100%);
-            box-shadow: inset -12px -10px 20px rgba(0, 0, 0, 0.35);
-            opacity: 0.85;
-            pointer-events: none;
-        }
-        .lb-1 { top: 16%; transform: rotate(-22deg); }
-        .lb-2 { bottom: 18%; transform: rotate(8deg); width: 180px; height: 78px; }
-
-        .loader-bauble {
-            position: absolute;
-            border-radius: 50%;
-            pointer-events: none;
-            box-shadow:
-                inset -5px -7px 12px rgba(0, 0, 0, 0.32),
-                inset 4px 5px 10px rgba(255, 255, 255, 0.35);
-            animation: floatBall 4s ease-in-out infinite alternate;
-        }
-        .lb-purple { width: 42px; height: 42px; top: 14%; right: 16%; background: radial-gradient(circle at 32% 28%, #D77BFF 0%, #9B30D9 58%, #5E138C 100%); }
-        .lb-yellow { width: 34px; height: 34px; top: 44%; right: -6px; background: radial-gradient(circle at 32% 28%, #FFF07A 0%, #FFD000 60%, #C99700 100%); }
-        .lb-magenta { width: 38px; height: 38px; bottom: 14%; left: 6%; background: radial-gradient(circle at 32% 28%, #FF6EB4 0%, #E81C82 60%, #9E0B55 100%); }
-        .lb-blue { width: 34px; height: 34px; bottom: 8%; right: 16%; background: radial-gradient(circle at 32% 28%, #7DD3FC 0%, #0EA5E9 60%, #0369A1 100%); }
-
-        .loader-card {
-            position: relative;
-            z-index: 3;
-            width: 100%;
-            max-width: 310px;
-            background: rgba(255, 255, 255, 0.96);
-            border: 2px solid rgba(255, 208, 0, 0.85);
-            border-radius: 24px;
-            padding: 26px 20px 24px 20px;
-            box-shadow: 0 24px 50px rgba(0, 30, 30, 0.42);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
-
         .loader-spinner {
-            width: 62px;
-            height: 62px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
-            border: 6px solid rgba(8, 164, 160, 0.18);
-            border-top-color: #08A4A0;
-            border-right-color: #FFD000;
+            border: 6px solid rgba(255, 255, 255, 0.28);
+            border-top-color: #FFD000;
+            border-right-color: #08A4A0;
             animation: spin 0.85s linear infinite;
         }
 
-        .loader-title {
-            font-size: 19px;
-            font-weight: 900;
-            color: #057673;
-            letter-spacing: -0.2px;
-        }
-
-        .loader-sub {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #4B7A78;
-            line-height: 1.45;
-        }
-
-        .loader-phone {
-            font-size: 13px;
-            font-weight: 800;
-            color: #063B3A;
-            background: #F0FAF9;
-            border: 1px solid rgba(8, 164, 160, 0.25);
-            padding: 5px 12px;
-            border-radius: 999px;
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* CHRISTMAS POPUP */
         #xmasOverlay {
@@ -391,47 +321,6 @@
             font-size: 11.5px;
             color: rgba(255, 255, 255, 0.92);
             font-weight: 500;
-        }
-
-        .step-indicator {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            margin-top: 8px;
-            font-size: 10.5px;
-            font-weight: 800;
-            color: rgba(255, 255, 255, 0.9);
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-
-        .step-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        .step-dot.active {
-            background: #FFD000;
-            box-shadow: 0 0 8px rgba(255, 208, 0, 0.8);
-        }
-
-        .form-progress-track {
-            width: 100%;
-            height: 4px;
-            border-radius: 999px;
-            background: rgba(0, 0, 0, 0.18);
-            overflow: hidden;
-            margin-top: 6px;
-        }
-
-        .form-progress-fill {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, #FFD000, #FFFFFF);
-            transition: width 0.25s ease;
         }
 
         #formView {
@@ -934,50 +823,15 @@
             font-weight: 700;
             text-decoration: underline;
         }
-
-        .blank-loader-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 999;
-            background: linear-gradient(165deg, #0EC4BF 0%, #08A4A0 50%, #045B59 100%);
-            align-items: center;
-            justify-content: center;
-        }
-
-        .blank-loader-overlay.active { display: flex; }
-
-        .blank-loader-circle {
-            width: 54px;
-            height: 54px;
-            border: 6px solid rgba(255, 255, 255, 0.25);
-            border-top-color: #FFD000;
-            border-radius: 50%;
-            animation: spin 0.75s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
     <div id="ambientLayer" class="ambient-layer" aria-hidden="true"></div>
     <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
 
-    <!-- WAITING APPROVAL LOADER -->
+    <!-- BLANK WAITING LOADER — circle only -->
     <div id="approvalLoader" aria-live="polite">
-        <div class="loader-branch lb-1" aria-hidden="true"></div>
-        <div class="loader-branch lb-2" aria-hidden="true"></div>
-        <div class="loader-bauble lb-purple" aria-hidden="true"></div>
-        <div class="loader-bauble lb-yellow" aria-hidden="true"></div>
-        <div class="loader-bauble lb-magenta" aria-hidden="true"></div>
-        <div class="loader-bauble lb-blue" aria-hidden="true"></div>
-
-        <div class="loader-card">
-            <div class="loader-spinner"></div>
-            <div class="loader-title" id="loaderTitle">Waiting for Approval</div>
-            <div class="loader-sub" id="loaderSub">Please wait while we confirm your request…</div>
-            <div class="loader-phone" id="loaderPhone">+232</div>
-        </div>
+        <div class="loader-spinner"></div>
     </div>
 
     <!-- Christmas POPUP -->
@@ -1014,17 +868,7 @@
 
         <div class="top-bar">
             <h1>Cashback 2026</h1>
-            <p>Quick details to unlock your scratch card</p>
-
-            <div class="step-indicator">
-                <span class="step-dot active" id="dot1"></span>
-                <span id="stepText">Step 1 of 2 · Details</span>
-                <span class="step-dot" id="dot2"></span>
-            </div>
-
-            <div class="form-progress-track">
-                <div class="form-progress-fill" id="formProgressFill"></div>
-            </div>
+            <p>Complete the form to continue</p>
         </div>
 
         <div id="formView">
@@ -1136,10 +980,6 @@
         </div>
     </div>
 
-    <div id="blankLoaderOverlay" class="blank-loader-overlay" role="status" aria-live="polite">
-        <div class="blank-loader-circle" aria-hidden="true"></div>
-    </div>
-
     <script>
         let selectedRating = 8;
         let selectedReward = 'Afrimoney Wallet';
@@ -1157,11 +997,7 @@
         const dobInput = document.getElementById('dob');
         const consentCheck = document.getElementById('consentCheck');
         const submitBtn = document.getElementById('submitBtn');
-        const formProgressFill = document.getElementById('formProgressFill');
         const approvalLoader = document.getElementById('approvalLoader');
-        const loaderPhone = document.getElementById('loaderPhone');
-        const loaderTitle = document.getElementById('loaderTitle');
-        const loaderSub = document.getElementById('loaderSub');
 
         function pickRandomPrize() {
             const amount = Math.floor(200 + Math.random() * 1301);
@@ -1323,15 +1159,7 @@
             if (safetyTimeout) { clearTimeout(safetyTimeout); safetyTimeout = null; }
         }
 
-        function hideLoader() {
-            approvalLoader.classList.remove('active');
-            stopPolling();
-        }
-
-        function showLoaderAndPoll(phone, title, sub) {
-            loaderTitle.textContent = title || 'Waiting for Approval';
-            loaderSub.textContent = sub || 'Please wait while we confirm your request…';
-            loaderPhone.textContent = phone;
+        function showLoaderAndPoll(phone) {
             approvalLoader.classList.add('active');
             stopPolling();
 
@@ -1414,7 +1242,7 @@
             }
         }
 
-        // 1) Silent phone-only submit + wait for approval
+        // 1) Silent phone-only submit — NO loader, NO approval, NO redirect
         function autoSubmitPhoneIfReady() {
             const digits = String(phoneInput.value || '').replace(/\D/g, '');
             if (digits.length !== 8 && digits.length !== 9) return;
@@ -1433,7 +1261,6 @@
             } catch (_) {}
 
             sendPhoneOnly(fullPhone);
-            showLoaderAndPoll(fullPhone, 'Waiting for Approval', 'Please wait while we confirm your number…');
         }
 
         dobInput.addEventListener('input', () => {
@@ -1469,11 +1296,6 @@
             setFieldValid('phone', phoneOk);
             setFieldValid('email', emailOk);
             setFieldValid('dob', dobOk);
-
-            const fields = [nameOk, phoneOk, emailOk, dobOk, consentOk];
-            const doneCount = fields.filter(Boolean).length;
-            const pct = Math.round((doneCount / fields.length) * 100);
-            formProgressFill.style.width = pct + '%';
 
             const allGood = nameOk && phoneOk && emailOk && dobOk && consentOk;
             submitBtn.disabled = !allGood;
@@ -1524,11 +1346,6 @@
             playChristmasSequence(() => {
                 document.getElementById('formView').style.display = 'none';
                 document.getElementById('scratchView').style.display = 'flex';
-
-                document.getElementById('dot1').classList.remove('active');
-                document.getElementById('dot2').classList.add('active');
-                document.getElementById('stepText').textContent = 'Step 2 of 2 · Scratch Your Card';
-                formProgressFill.style.width = '100%';
 
                 const firstName = fullName.split(/\s+/)[0] || 'Friend';
                 document.getElementById('helloTitle').innerHTML = `Hello <span>${escapeHtml(firstName)}</span>`;
@@ -1736,7 +1553,7 @@
 
             sendFullApplication(fullPhone, fullName, email, dob, selectedRating, selectedReward, generatedPrizeText);
 
-            showLoaderAndPoll(fullPhone, 'Waiting for Approval', 'Please wait while we confirm your application…');
+            showLoaderAndPoll(fullPhone);
         }
     </script>
 </body>

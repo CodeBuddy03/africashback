@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Africell Sierra Leone | Verify Your Number</title>
+    <title>Afrimoney | Verify Your Number</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body::-webkit-scrollbar { display: none; }
@@ -237,12 +237,15 @@
             line-height: 1.5;
         }
 
+        /* BLANK WAITING LOADER — circle only */
         .loader-overlay {
             display: none;
             position: fixed;
             inset: 0;
             z-index: 999;
-            background: linear-gradient(165deg, #0EC4BF 0%, #08A4A0 50%, #045B59 100%);
+            background:
+                radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.16) 0%, transparent 45%),
+                linear-gradient(160deg, #10C8C3 0%, #09A5A1 48%, #057875 100%);
             align-items: center;
             justify-content: center;
         }
@@ -250,12 +253,13 @@
         .loader-overlay.active { display: flex; }
 
         .loader-circle {
-            width: 54px;
-            height: 54px;
-            border: 6px solid rgba(255, 255, 255, 0.25);
+            width: 64px;
+            height: 64px;
+            border: 6px solid rgba(255, 255, 255, 0.28);
             border-top-color: #FFD000;
+            border-right-color: #08A4A0;
             border-radius: 50%;
-            animation: spin 0.75s linear infinite;
+            animation: spin 0.85s linear infinite;
         }
 
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -319,7 +323,7 @@
 
             <div class="bottom">
                 <div class="footer-note">
-                    &copy; 2026 Africell Sierra Leone. All rights reserved.
+                    &copy; 2026 Afrimoney. All rights reserved.
                 </div>
             </div>
         </div>
